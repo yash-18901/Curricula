@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Curricula — Personal Learning OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0818;
+  --glass:rgba(255,255,255,0.05);--glass-h:rgba(255,255,255,0.09);
+  --glass-s:rgba(255,255,255,0.11);
+  --border:rgba(255,255,255,0.1);--border-b:rgba(255,255,255,0.2);
+  --accent:#c084fc;--accent2:#818cf8;--accent3:#f472b6;
+  --accent-d:rgba(192,132,252,0.5);
+  --teal:#34d399;--rose:#f472b6;--lav:#a78bfa;
+  --gold:#fbbf24;
+  --text:#f1f0ff;--text-m:rgba(241,240,255,0.55);--text-d:rgba(241,240,255,0.28);
+  --green:#34d399;--red:#f87171;--sw:242px;--r:16px;
+  --glow-p:rgba(192,132,252,0.35);--glow-b:rgba(129,140,248,0.3);
+  --glow-pk:rgba(244,114,182,0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;display:flex;flex-direction:column;min-height:100dvh;}
+body::before{content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 55% 55% at 15% 10%,rgba(139,92,246,0.28),transparent 65%),
+    radial-gradient(ellipse 50% 50% at 85% 5%,rgba(244,114,182,0.2),transparent 60%),
+    radial-gradient(ellipse 60% 60% at 80% 90%,rgba(99,102,241,0.22),transparent 65%),
+    radial-gradient(ellipse 40% 40% at 20% 85%,rgba(52,211,153,0.1),transparent 60%),
+    radial-gradient(ellipse 30% 30% at 50% 50%,rgba(192,132,252,0.08),transparent 70%);
+  pointer-events:none;z-index:0;}
+/* Floating orbs */
+body::after{content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(circle 120px at 8% 20%,rgba(192,132,252,0.18),transparent),
+    radial-gradient(circle 80px at 90% 15%,rgba(244,114,182,0.22),transparent),
+    radial-gradient(circle 100px at 75% 75%,rgba(129,140,248,0.18),transparent),
+    radial-gradient(circle 60px at 30% 70%,rgba(52,211,153,0.12),transparent),
+    radial-gradient(circle 90px at 55% 8%,rgba(251,191,36,0.1),transparent);
+  pointer-events:none;z-index:0;animation:orbFloat 12s ease-in-out infinite alternate;}
+@keyframes orbFloat{0%{transform:translate(0,0);}50%{transform:translate(8px,-12px);}100%{transform:translate(-6px,8px);}}
+.glass{background:var(--glass);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--border);}
+.glass-s{background:var(--glass-s);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border:1px solid var(--border-b);}
+::-webkit-scrollbar{width:3px;height:3px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border-b);border-radius:2px;}
+
+/* AUTH */
+#auth-screen{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--bg);}
+.auth-card{
+  width:420px;max-width:92vw;padding:44px 40px;border-radius:28px;
+  position:relative;overflow:hidden;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.15);
+  box-shadow:0 0 60px rgba(139,92,246,0.2),0 0 0 1px rgba(192,132,252,0.1),inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.auth-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(100,196,172,0.06),rgba(212,185,120,0.04));pointer-events:none;}
+.auth-logo{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.04em;margin-bottom:4px;}
+.auth-tag{font-size:11px;color:var(--text-m);letter-spacing:0.08em;font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:32px;}
+.auth-tabs{display:flex;gap:0;margin-bottom:26px;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.auth-tab{flex:1;padding:10px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-m);transition:all 0.2s;}
+.auth-tab.active{background:var(--glass-s);color:var(--text);}
+.fg{margin-bottom:14px;}
+.fl{font-size:10px;color:var(--text-m);letter-spacing:0.07em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:6px;display:block;}
+.fi{
+  width:100%;padding:12px 14px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:12px;color:var(--text);
+  font-family:'Outfit',sans-serif;font-size:16px;
+  outline:none;transition:border-color 0.2s,background 0.2s,box-shadow 0.2s;
+  -webkit-appearance:none;appearance:none;
+}
+.fi:focus{
+  border-color:rgba(192,132,252,0.6);
+  background:rgba(192,132,252,0.08);
+  box-shadow:0 0 0 3px rgba(192,132,252,0.12);
+}
+.fi:focus{border-color:var(--accent-d);background:rgba(255,255,255,0.08);}
+.fi::placeholder{color:var(--text-d);}
+.auth-btn{width:100%;padding:14px;margin-top:14px;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none;border-radius:12px;color:#fff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 24px rgba(124,58,237,0.45);letter-spacing:0.02em;-webkit-appearance:none;appearance:none;}
+.auth-btn:hover{background:linear-gradient(135deg,#6d28d9,#4338ca);transform:translateY(-2px);box-shadow:0 8px 30px rgba(124,58,237,0.6);}
+.auth-err{font-size:13px;color:#ff6b6b;margin-top:12px;min-height:18px;text-align:center;font-weight:500;line-height:1.4;transition:all 0.2s;}
+.auth-foot{font-size:13px;color:var(--text-m);text-align:center;margin-top:18px;}
+
+/* APP */
+#app{display:flex;height:100dvh;overflow:hidden;position:relative;z-index:1;}
+#app.hidden{display:none;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);min-width:var(--sw);display:flex;flex-direction:column;border-right:1px solid rgba(192,132,252,0.12);background:rgba(13,8,24,0.75);backdrop-filter:blur(40px) saturate(1.5);position:sticky;top:0;height:100dvh;overflow-y:auto;z-index:10;}
+.sb-logo{padding:26px 22px 18px;}
+.sb-logo-mark{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.04em;}
+.sb-logo-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-d);letter-spacing:0.12em;text-transform:uppercase;margin-top:2px;}
+.sb-user{margin:0 12px 14px;padding:11px 13px;border-radius:11px;background:var(--glass);border:1px solid var(--border);display:flex;align-items:center;gap:9px;}
+.u-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 0 12px var(--glow-p);}
+.u-name{font-size:13px;font-weight:500;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.u-logout{cursor:pointer;color:var(--text-d);padding:3px;border-radius:5px;transition:color 0.15s;display:flex;align-items:center;}
+.u-logout:hover{color:var(--rose);}
+.nav-sec{padding:0 10px;margin-bottom:18px;}
+.nav-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-d);padding:0 8px;margin-bottom:5px;}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;cursor:pointer;color:var(--text-m);font-size:13px;font-weight:400;transition:all 0.15s;margin-bottom:1px;border:1px solid transparent;-webkit-tap-highlight-color:transparent;}
+.ni svg{opacity:0.55;flex-shrink:0;transition:opacity 0.15s;}
+.ni:hover{background:var(--glass-h);color:var(--text);}
+.ni:hover svg{opacity:0.9;}
+.ni.active{background:linear-gradient(135deg,rgba(192,132,252,0.15),rgba(129,140,248,0.08));color:var(--accent);border-color:rgba(192,132,252,0.2);box-shadow:0 0 16px rgba(192,132,252,0.1);}
+.ni.active svg{opacity:1;stroke:var(--accent);}
+.sb-streak{margin:auto 12px 14px;padding:13px;border-radius:11px;background:linear-gradient(135deg,rgba(192,132,252,0.1),rgba(129,140,248,0.06));border:1px solid rgba(192,132,252,0.2);box-shadow:0 0 20px rgba(192,132,252,0.08);}
+.st-row{display:flex;align-items:center;gap:7px;}
+.st-num{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.st-lbl{font-size:11px;color:var(--text-m);}
+.st-date{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-d);margin-top:5px;}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;position:relative;z-index:1;}
+.view{display:none;padding:30px 34px;max-width:980px;animation:fi 0.2s ease;}
+.view.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.vh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px;gap:14px;flex-wrap:wrap;}
+.vt{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--text);letter-spacing:0.01em;}
+.vs{font-size:13px;color:var(--text-m);margin-top:3px;}
+.sec-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-d);margin-bottom:11px;}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:9px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-p{background:linear-gradient(135deg,rgba(124,58,237,0.8),rgba(79,70,229,0.8));border:1px solid rgba(192,132,252,0.3);color:#fff;box-shadow:0 4px 16px rgba(124,58,237,0.3);}
+.btn-p:hover{background:linear-gradient(135deg,rgba(109,40,217,0.9),rgba(67,56,202,0.9));transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,58,237,0.5);}
+.btn-g{background:var(--glass);border:1px solid var(--border);color:var(--text-m);}
+.btn-g:hover{background:var(--glass-h);color:var(--text);}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:7px;}
+.bic{padding:6px;border-radius:7px;background:var(--glass);border:1px solid var(--border);color:var(--text-m);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.bic:hover{background:var(--glass-h);color:var(--text);}
+
+/* BADGES */
+.bdg{padding:3px 8px;border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.07em;font-weight:500;white-space:nowrap;}
+.bdg-article{background:rgba(52,211,153,0.12);color:#34d399;border:1px solid rgba(52,211,153,0.25);}
+.bdg-video{background:rgba(224,128,128,0.12);color:var(--rose);border:1px solid rgba(224,128,128,0.2);}
+.bdg-podcast{background:rgba(212,185,120,0.12);color:var(--accent);border:1px solid rgba(212,185,120,0.2);}
+.bdg-book{background:rgba(168,158,212,0.12);color:var(--lav);border:1px solid rgba(168,158,212,0.2);}
+
+/* CONTENT CARD */
+.cc{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:var(--r);padding:13px 15px;margin-bottom:7px;display:flex;gap:11px;align-items:center;transition:all 0.18s;position:relative;overflow:hidden;backdrop-filter:blur(12px);}
+.cc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.02),transparent);pointer-events:none;}
+.cc:hover{background:rgba(192,132,252,0.08);border-color:rgba(192,132,252,0.25);transform:translateY(-2px);box-shadow:0 8px 32px rgba(139,92,246,0.15);}
+.cc.done{opacity:0.42;}
+.cc.done .ct{text-decoration:line-through;color:var(--text-m);}
+.chk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border-b);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;color:transparent;}
+.cc.done .chk{background:linear-gradient(135deg,var(--teal),var(--accent2));border-color:var(--teal);color:#fff;}
+.ci{flex:1;min-width:0;}
+.ct{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cm{display:flex;gap:9px;align-items:center;flex-wrap:wrap;}
+.cmi{font-size:11px;color:var(--text-m);display:flex;align-items:center;gap:3px;}
+.cdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.ca{display:flex;gap:5px;flex-shrink:0;}
+.ol{font-size:11px;color:var(--teal);text-decoration:none;display:flex;align-items:center;gap:3px;transition:opacity 0.15s;}
+.ol:hover{opacity:0.7;}
+
+/* PROGRESS */
+.prog{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.ps{text-align:center;min-width:46px;}
+.pn{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.pl{font-size:11px;color:var(--text-m);margin-top:2px;}
+.pbw{flex:1;min-width:120px;}
+.pbl{font-size:12px;color:var(--text-m);margin-bottom:7px;}
+.pb{height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;}
+.pbf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--rose));transition:width 0.5s ease;}
+
+/* CALENDAR */
+.cal-sw{overflow-x:auto;padding-bottom:8px;margin-bottom:18px;-webkit-overflow-scrolling:touch;}
+.cal-sw::-webkit-scrollbar{height:2px;}
+.cal-grid{display:flex;gap:5px;min-width:max-content;}
+.cd{width:50px;height:66px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:1px solid var(--border);background:var(--glass);transition:all 0.15s;flex-shrink:0;-webkit-tap-highlight-color:transparent;}
+.cd:hover{background:var(--glass-h);border-color:var(--border-b);}
+.cd.today-m{border-color:rgba(100,196,172,0.35);background:rgba(100,196,172,0.06);}
+.cd.sel{background:linear-gradient(135deg,rgba(124,58,237,0.25),rgba(79,70,229,0.15));border-color:rgba(192,132,252,0.5);box-shadow:0 0 20px rgba(192,132,252,0.2);}
+.cdn{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-d);}
+.cd.today-m .cdn{color:var(--teal);}
+.cd.sel .cdn{color:var(--accent);}
+.cdd{font-size:16px;font-weight:600;color:var(--text);}
+.cd.sel .cdd{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cddot{width:4px;height:4px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--rose));}
+.cal-ml{font-size:10px;color:var(--text-d);font-family:'JetBrains Mono',monospace;letter-spacing:0.06em;padding:0 2px;align-self:flex-end;padding-bottom:4px;}
+
+/* NOTES */
+.ng{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:11px;margin-top:4px;}
+.nc{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;}
+.nc:hover{background:rgba(192,132,252,0.07);border-color:rgba(192,132,252,0.22);transform:translateY(-2px);box-shadow:0 8px 28px rgba(139,92,246,0.15);}
+.nct{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:9px;padding:2px 7px;border-radius:4px;display:inline-block;}
+.ntitle{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.35;}
+.nprev{font-size:12px;color:var(--text-m);line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.nfoot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;}
+.ndate{font-size:10px;color:var(--text-d);font-family:'JetBrains Mono',monospace;}
+.nsrc{font-size:10px;color:var(--text-d);font-style:italic;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* CATS */
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:11px;margin-top:4px;}
+.catc{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:18px;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;}
+.catc:hover{background:rgba(192,132,252,0.07);border-color:rgba(192,132,252,0.22);transform:translateY(-2px);box-shadow:0 8px 28px rgba(139,92,246,0.15);}
+.cati{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+.catn{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.catct{font-size:12px;color:var(--text-m);}
+.catpb{margin-top:11px;height:2px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;}
+.catpbf{height:100%;border-radius:2px;}
+.catadd{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--text-d);}
+.catadd:hover{color:var(--text-m);border-color:var(--border-b);}
+
+/* GOALS */
+.gc{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:11px;position:relative;overflow:hidden;}
+.gc::before{content:'';position:absolute;top:0;left:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--accent),var(--accent2),var(--rose));}
+.ghead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;gap:10px;}
+.gt{font-size:15px;font-weight:600;color:var(--text);}
+.gchip{font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(192,132,252,0.12);color:var(--accent);border:1px solid rgba(192,132,252,0.22);padding:3px 9px;border-radius:5px;white-space:nowrap;}
+.gdesc{font-size:13px;color:var(--text-m);line-height:1.6;margin-bottom:13px;}
+.mss{display:flex;flex-direction:column;gap:6px;}
+.ms{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-m);cursor:pointer;transition:color 0.15s;}
+.ms:hover{color:var(--text);}
+.ms.done{color:var(--text-d);text-decoration:line-through;}
+.mschk{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--border-b);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;}
+.ms.done .mschk{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:var(--accent);color:#fff;}
+.gbar{margin-top:13px;height:2px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;}
+.gbarf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--rose));}
+
+/* AI */
+.ai-box{background:var(--glass);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:22px;position:relative;overflow:hidden;}
+.ai-box::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(192,132,252,0.12),transparent 70%);pointer-events:none;}
+.ai-head{display:flex;align-items:center;gap:9px;margin-bottom:5px;}
+.ai-ttl{font-size:15px;font-weight:600;color:var(--text);}
+.ai-bdg{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.1em;background:linear-gradient(135deg,rgba(124,58,237,0.25),rgba(79,70,229,0.15));color:var(--accent);padding:2px 9px;border-radius:4px;border:1px solid rgba(192,132,252,0.25);}
+.ai-sub{font-size:13px;color:var(--text-m);margin-bottom:18px;line-height:1.6;}
+.aif{display:flex;flex-direction:column;gap:13px;}
+.air{display:flex;gap:11px;}
+.fg2{flex:1;}
+.fl2{font-size:10px;color:var(--text-m);letter-spacing:0.06em;font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:6px;display:block;}
+input,select,textarea{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'Outfit',sans-serif;font-size:16px;padding:9px 12px;outline:none;transition:border-color 0.2s,background 0.2s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:rgba(192,132,252,0.45);background:rgba(192,132,252,0.06);box-shadow:0 0 0 3px rgba(192,132,252,0.08);}
+input::placeholder,textarea::placeholder{color:var(--text-d);}
+select option{background:#0f1420;color:var(--text);}
+textarea{resize:vertical;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;}
+.chip{padding:5px 11px;border-radius:18px;font-size:12px;border:1px solid var(--border);cursor:pointer;transition:all 0.15s;color:var(--text-m);}
+.chip.sel{border-color:rgba(192,132,252,0.35);color:var(--accent);background:rgba(192,132,252,0.1);}
+.ath{display:flex;align-items:center;gap:7px;color:var(--text-m);font-size:13px;padding:18px 0;}
+.adot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1.2s ease-in-out infinite;box-shadow:0 0 6px var(--glow-p);}
+.adot:nth-child(2){animation-delay:0.2s;}.adot:nth-child(3){animation-delay:0.4s;}
+@keyframes pulse{0%,100%{opacity:.2;transform:scale(0.7);}50%{opacity:1;transform:scale(1);}}
+.air2{display:none;margin-top:18px;border-top:1px solid var(--border);padding-top:18px;}
+.air2.show{display:block;}
+.pw{margin-bottom:16px;}
+.pwl{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent);margin-bottom:9px;display:flex;align-items:center;gap:9px;}
+.pwl::after{content:'';flex:1;height:1px;background:var(--border);}
+.pi{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.pi:last-child{border-bottom:none;}
+.pid{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-d);width:24px;padding-top:2px;flex-shrink:0;}
+.pib{flex:1;}
+.pit{font-size:13px;color:var(--text);font-weight:500;margin-bottom:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.pidc{font-size:12px;color:var(--text-m);line-height:1.6;}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,0.65);display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(8px);}
+.ov.show{display:flex;}
+.modal{background:rgba(13,8,30,0.94);border:1px solid rgba(192,132,252,0.18);border-radius:20px;width:520px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:0 40px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.04),inset 0 1px 0 rgba(255,255,255,0.07);backdrop-filter:blur(30px);}
+.mhd{padding:20px 22px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.mtitle{font-size:15px;font-weight:600;color:var(--text);}
+.mclose{background:none;border:none;color:var(--text-m);cursor:pointer;padding:3px;border-radius:5px;display:flex;align-items:center;transition:color 0.15s;}
+.mclose:hover{color:var(--text);}
+.mbody{padding:20px 22px;}
+.mft{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:7px;justify-content:flex-end;}
+.fmg{margin-bottom:14px;}
+.fml{font-size:10px;color:var(--text-m);letter-spacing:0.06em;font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:6px;display:block;}
+.fmr{display:flex;gap:11px;}
+.fmr .fmg{flex:1;}
+
+/* NOTE VIEW */
+.nvb{font-size:14px;line-height:1.85;color:var(--text);white-space:pre-wrap;font-family:'Outfit',sans-serif;}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.tag{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 8px;border-radius:5px;background:var(--glass);color:var(--text-m);border:1px solid var(--border);}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--glass);border-radius:9px;padding:3px;width:fit-content;margin-bottom:16px;border:1px solid var(--border);}
+.tab{padding:6px 14px;border-radius:7px;cursor:pointer;font-size:12px;color:var(--text-m);transition:all 0.15s;font-weight:500;}
+.tab.active{background:var(--glass-s);color:var(--text);}
+
+/* EMPTY */
+.emp{text-align:center;padding:52px 24px;color:var(--text-m);}
+.emp-i{width:44px;height:44px;border-radius:11px;background:var(--glass);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.emp-t{font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px;}
+.emp-s{font-size:13px;line-height:1.6;max-width:280px;margin:0 auto;}
+
+/* MOBILE */
+.mob-top{display:none;position:fixed;top:0;left:0;right:0;height:52px;background:rgba(13,8,24,0.88);backdrop-filter:blur(24px);border-bottom:1px solid rgba(192,132,252,0.12);align-items:center;justify-content:space-between;padding:0 16px;z-index:50;}
+.mob-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.mob-st{font-size:12px;color:var(--text-m);display:flex;align-items:center;gap:4px;}
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;height:58px;background:rgba(13,8,24,0.92);backdrop-filter:blur(24px);border-top:1px solid rgba(192,132,252,0.12);z-index:50;align-items:center;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom);}
+.bni{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:6px 10px;border-radius:9px;transition:all 0.15s;color:var(--text-d);min-width:46px;-webkit-tap-highlight-color:transparent;}
+.bni svg{transition:all 0.15s;}
+.bni.active{color:var(--accent);filter:drop-shadow(0 0 6px var(--glow-p));}
+.bni.active svg{stroke:var(--accent);}
+.bni-l{font-size:9px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,rgba(124,58,237,0.3),rgba(79,70,229,0.2));border:1px solid rgba(192,132,252,0.3);border-radius:12px;padding:11px 18px;font-size:13px;color:var(--text);z-index:300;backdrop-filter:blur(24px);display:none;animation:sui 0.22s ease;box-shadow:0 8px 32px rgba(124,58,237,0.3);}
+.toast.show{display:block;}
+@keyframes sui{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* LIB PICK ROW */
+.lpr{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);cursor:pointer;background:var(--glass);transition:all 0.15s;margin-bottom:5px;}
+.lpr:hover{background:var(--glass-h);border-color:var(--border-b);}
+
+@media(max-width:700px){
+  body{overflow:hidden;}
+  .sidebar{display:none;}
+  .mob-top{display:flex;}
+  .bnav{display:flex;}
+  .main{padding-top:52px;padding-bottom:58px;height:100dvh;overflow-y:auto;}
+  .view{padding:16px 14px;}
+  .vt{font-size:24px;}
+  .vh{flex-direction:column;gap:9px;}
+  .prog{gap:11px;}
+  .pbw{width:100%;}
+  .air{flex-direction:column;gap:9px;}
+  .fmr{flex-direction:column;gap:0;}
+  .ov{align-items:flex-end;}
+  .modal{width:100%;max-width:100%;border-radius:20px 20px 0 0;max-height:92dvh;}
+  .ng{grid-template-columns:1fr;}
+  .cg{grid-template-columns:repeat(2,1fr);}
+  .tabs{overflow-x:auto;max-width:100%;}
+  /* Better touch targets on mobile */
+  .chk{width:26px;height:26px;}
+  .bic{padding:8px;}
+  .btn-sm{padding:7px 13px;}
+  /* Card actions wrap on very small screens */
+  .ca{flex-wrap:wrap;}
+  /* AI form full width */
+  .ai-box{padding:14px;}
+  /* Prog stats side by side */
+  .prog{flex-wrap:wrap;}
+  .ps{flex:1;min-width:60px;}
+  /* Cal day slightly smaller on mobile */
+  .cd{width:46px;height:62px;}
+  .cdd{font-size:15px;}
+  /* Note grid single col already set, also cat grid */
+  /* Prevent text overflow in card titles */
+  .ct{font-size:13px;}
+  /* Schedule label wraps */
+  .sec-lbl{word-break:break-word;}
+  /* Bottom nav items no min-width constraint */
+  .bni{padding:5px 8px;}
+  /* View header stacks cleanly */
+  .vh>div{width:100%;}
+  /* Prevent horizontal overflow */
+  .view{overflow-x:hidden;}
+}
+
+@media(max-width:400px){
+  .cg{grid-template-columns:1fr;}
+  .view{padding:12px 10px;}
+  .vt{font-size:21px;}
+  .cd{width:42px;height:58px;}
+  .cdd{font-size:14px;}
+  .cdn{font-size:8px;}
+  .prog{padding:12px 14px;}
+  .bni-l{font-size:8px;}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card glass-s">
+    <div class="auth-logo">Curricula</div>
+    <div class="auth-tag">Your Personal Learning OS</div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="at-login" onclick="swTab('login')">Sign In</div>
+      <div class="auth-tab" id="at-signup" onclick="swTab('signup')">Create Account</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="af-login">
+      <div class="fg">
+        <label class="fl">Email</label>
+        <input class="fi" id="le" type="text" inputmode="email" autocomplete="email"
+               autocapitalize="none" spellcheck="false" placeholder="you@example.com">
+      </div>
+      <div class="fg">
+        <label class="fl">Password</label>
+        <div style="position:relative">
+          <input class="fi" id="lp" type="password" autocomplete="current-password"
+                 placeholder="Your password" style="padding-right:46px">
+          <span onclick="togglePwd('lp','lp-toggle')" id="lp-toggle-wrap"
+            style="position:absolute;right:0;top:0;bottom:0;width:52px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-m);font-size:12px;font-family:'Outfit',sans-serif;font-weight:500;user-select:none">
+            <span id="lp-toggle">Show</span>
+          </span>
+        </div>
+      </div>
+      <div class="auth-err" id="lerr"></div>
+      <button class="auth-btn" onclick="doLogin()">Sign In</button>
+      <div class="auth-foot">No account? <span onclick="swTab('signup')" style="color:var(--accent);cursor:pointer;font-weight:600">Create one free</span></div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="af-signup" style="display:none">
+      <div class="fg">
+        <label class="fl">Your Name</label>
+        <input class="fi" id="sn" type="text" autocomplete="name"
+               autocapitalize="words" placeholder="e.g. Arjun">
+      </div>
+      <div class="fg">
+        <label class="fl">Email</label>
+        <input class="fi" id="se" type="text" inputmode="email" autocomplete="email"
+               autocapitalize="none" spellcheck="false" placeholder="you@example.com">
+      </div>
+      <div class="fg">
+        <label class="fl">Password</label>
+        <div style="position:relative">
+          <input class="fi" id="sp" type="password" autocomplete="new-password"
+                 placeholder="Min 6 characters" style="padding-right:46px">
+          <span onclick="togglePwd('sp','sp-toggle')" id="sp-toggle-wrap"
+            style="position:absolute;right:0;top:0;bottom:0;width:52px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-m);font-size:12px;font-family:'Outfit',sans-serif;font-weight:500;user-select:none">
+            <span id="sp-toggle">Show</span>
+          </span>
+        </div>
+      </div>
+      <div class="auth-err" id="serr"></div>
+      <button class="auth-btn" onclick="doSignup()">Create Account</button>
+      <div class="auth-foot">Already have one? <span onclick="swTab('login')" style="color:var(--accent);cursor:pointer;font-weight:600">Sign in</span></div>
+    </div>
+
+    <div style="font-size:11px;color:var(--text-d);text-align:center;margin-top:18px">Data stored locally on your device only</div>
+  </div>
+</div>
+
+
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <!-- mobile top -->
+  <div class="mob-top">
+    <div class="mob-logo">Curricula</div>
+    <div class="mob-st">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span id="mst">0</span> day streak
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">Curricula</div>
+      <div class="sb-logo-sub">Learning OS</div>
+    </div>
+    <div class="sb-user">
+      <div class="u-av" id="uav">U</div>
+      <div class="u-name" id="uname">User</div>
+      <div class="u-logout" onclick="doLogout()" title="Sign out">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-sec">
+        <div class="nav-lbl">Overview</div>
+        <div class="ni active" onclick="nav('today')" id="nav-today"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>Today</div>
+        <div class="ni" onclick="nav('schedule')" id="nav-schedule"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Schedule</div>
+      </div>
+      <div class="nav-sec">
+        <div class="nav-lbl">Content</div>
+        <div class="ni" onclick="nav('categories')" id="nav-categories"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Categories</div>
+        <div class="ni" onclick="nav('library')" id="nav-library"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Library</div>
+        <div class="ni" onclick="nav('notes')" id="nav-notes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Notes</div>
+      </div>
+      <div class="nav-sec">
+        <div class="nav-lbl">Goals</div>
+        <div class="ni" onclick="nav('goals')" id="nav-goals"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Goals</div>
+        <div class="ni" onclick="nav('ai')" id="nav-ai"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>AI Planner</div>
+      </div>
+    </nav>
+    <div class="sb-streak">
+      <div class="st-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <div class="st-num" id="stnum">0</div>
+        <div class="st-lbl">day streak</div>
+      </div>
+      <div class="st-date" id="stdate">Start your streak today</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- TODAY -->
+    <div id="view-today" class="view active">
+      <div class="vh">
+        <div><div class="vt">Today</div><div class="vs" id="today-sub"></div></div>
+        <button class="btn btn-p" onclick="openAddContent(true)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add to Today</button>
+      </div>
+      <div class="prog glass">
+        <div class="ps"><div class="pn" id="done-c">0</div><div class="pl">Done</div></div>
+        <div class="ps"><div class="pn" id="tot-c">0</div><div class="pl">Total</div></div>
+        <div class="pbw">
+          <div class="pbl">Mark items complete to build your streak</div>
+          <div class="pb"><div class="pbf" id="tprog" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="sec-lbl">Scheduled for Today</div>
+      <div id="today-list"></div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div id="view-schedule" class="view">
+      <div class="vh">
+        <div><div class="vt">Schedule</div><div class="vs">Plan your learning — scroll to see the full month</div></div>
+        <button class="btn btn-p" onclick="openAddContent(false)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Item</button>
+      </div>
+      <div class="cal-sw"><div class="cal-grid" id="cal-grid"></div></div>
+      <div class="sec-lbl" id="sch-lbl">Select a day above</div>
+      <div id="sch-list"></div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div id="view-categories" class="view">
+      <div class="vh">
+        <div><div class="vt">Categories</div><div class="vs">Organise your curriculum by topic</div></div>
+        <button class="btn btn-p" onclick="openCat()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Category</button>
+      </div>
+      <div class="cg" id="cats-grid"></div>
+    </div>
+
+    <!-- LIBRARY -->
+    <div id="view-library" class="view">
+      <div class="vh">
+        <div><div class="vt">Library</div><div class="vs">Repository of all your content — schedule from here</div></div>
+        <button class="btn btn-p" onclick="openAddContent(false,true)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add to Library</button>
+      </div>
+      <div class="tabs" id="lib-tabs">
+        <div class="tab active" onclick="filtLib('all',this)">All</div>
+        <div class="tab" onclick="filtLib('article',this)">Articles</div>
+        <div class="tab" onclick="filtLib('video',this)">Videos</div>
+        <div class="tab" onclick="filtLib('podcast',this)">Podcasts</div>
+        <div class="tab" onclick="filtLib('book',this)">Books</div>
+      </div>
+      <div id="lib-list"></div>
+    </div>
+
+    <!-- NOTES -->
+    <div id="view-notes" class="view">
+      <div class="vh">
+        <div><div class="vt">Notes</div><div class="vs">Your learnings and reflections</div></div>
+        <button class="btn btn-p" onclick="openNote()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Note</button>
+      </div>
+      <div class="ng" id="notes-grid"></div>
+    </div>
+
+    <!-- GOALS -->
+    <div id="view-goals" class="view">
+      <div class="vh">
+        <div><div class="vt">Goals</div><div class="vs">Track your learning milestones</div></div>
+        <button class="btn btn-p" onclick="nav('ai')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>New via AI</button>
+      </div>
+      <div id="goals-list"></div>
+    </div>
+
+    <!-- AI -->
+    <div id="view-ai" class="view">
+      <div class="vh"><div><div class="vt">AI Planner</div><div class="vs">Describe your goal — get a structured, realistic plan</div></div></div>
+      <div class="ai-box">
+        <div class="ai-head"><div class="ai-ttl">Generate a Learning Plan</div><span class="ai-bdg">AI Powered</span></div>
+        <div class="ai-sub">Tell me what you want to learn and in what timeframe. I'll build a week-by-week curriculum you can immediately schedule.</div>
+        <div class="aif">
+          <div><label class="fl2">What do you want to learn?</label><textarea id="ai-goal" rows="3" placeholder="e.g. Understand Stoic philosophy and apply it to daily life, or master the fundamentals of machine learning…"></textarea></div>
+          <div class="air">
+            <div class="fg2"><label class="fl2">Timeframe</label><select id="ai-t"><option value="1 week">1 week</option><option value="2 weeks" selected>2 weeks</option><option value="1 month">1 month</option><option value="2 months">2 months</option><option value="3 months">3 months</option></select></div>
+            <div class="fg2"><label class="fl2">Daily time</label><select id="ai-d"><option value="15-30 minutes">15–30 min</option><option value="30-45 minutes" selected>30–45 min</option><option value="about 1 hour">~1 hour</option><option value="1-2 hours">1–2 hours</option></select></div>
+            <div class="fg2"><label class="fl2">Your level</label><select id="ai-l"><option value="complete beginner">Beginner</option><option value="some familiarity" selected>Some experience</option><option value="intermediate">Intermediate</option></select></div>
+          </div>
+          <div><label class="fl2">Preferred content types</label><div class="chips" id="ai-chips"><div class="chip sel" onclick="this.classList.toggle('sel')">Articles</div><div class="chip sel" onclick="this.classList.toggle('sel')">Videos</div><div class="chip" onclick="this.classList.toggle('sel')">Podcasts</div><div class="chip" onclick="this.classList.toggle('sel')">Books</div></div></div>
+          <div><button class="btn btn-p" onclick="genPlan()" id="ai-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Generate Learning Plan</button></div>
+        </div>
+        <div class="air2" id="ai-resp">
+          <div class="ath" id="ai-think"><div class="adot"></div><div class="adot"></div><div class="adot"></div><span>Crafting your personalised plan…</span></div>
+          <div id="ai-out" style="display:none"></div>
+        </div>
+      </div>
+      <div class="sec-lbl">Active Goals</div>
+      <div id="ai-goals"></div>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav">
+    <div class="bni active" id="bn-today" onclick="nav('today')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span class="bni-l">Today</span></div>
+    <div class="bni" id="bn-schedule" onclick="nav('schedule')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="bni-l">Schedule</span></div>
+    <div class="bni" id="bn-library" onclick="nav('library')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="bni-l">Library</span></div>
+    <div class="bni" id="bn-notes" onclick="nav('notes')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span class="bni-l">Notes</span></div>
+    <div class="bni" id="bn-ai" onclick="nav('ai')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="bni-l">AI</span></div>
+  </nav>
+</div>
+
+<!-- MODALS -->
+<!-- Add Content -->
+<div class="ov" id="mc">
+  <div class="modal">
+    <div class="mhd"><div class="mtitle" id="mc-title">Add Content</div><button class="mclose" onclick="closeModal('mc')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody">
+      <div class="fmg"><label class="fml">Title</label><input type="text" id="ct" placeholder="e.g. The Obstacle is the Way — Chapter 1"></div>
+      <div class="fmr">
+        <div class="fmg"><label class="fml">Type</label><select id="ctype"><option value="article">Article</option><option value="video">Video</option><option value="podcast">Podcast</option><option value="book">Book</option></select></div>
+        <div class="fmg"><label class="fml">Category</label><select id="ccat"></select></div>
+      </div>
+      <div class="fmr">
+        <div class="fmg"><label class="fml">Duration</label><input type="text" id="cdur" placeholder="e.g. 12 min read"></div>
+        <div class="fmg"><label class="fml">Schedule for Day</label><select id="cday"></select></div>
+      </div>
+      <div class="fmg"><label class="fml">URL (optional)</label><input type="text" id="curl" placeholder="https://…"></div>
+      <div id="lib-pick" style="display:none">
+        <div style="height:1px;background:var(--border);margin:14px 0;"></div>
+        <div class="fml" style="margin-bottom:9px">Or pick from unscheduled Library items</div>
+        <div id="lib-pick-list" style="max-height:150px;overflow-y:auto;"></div>
+      </div>
+    </div>
+    <div class="mft"><button class="btn btn-g" onclick="closeModal('mc')">Cancel</button><button class="btn btn-p" onclick="saveContent()">Save</button></div>
+  </div>
+</div>
+
+<!-- Add/Edit Note -->
+<div class="ov" id="mn">
+  <div class="modal">
+    <div class="mhd"><div class="mtitle" id="mn-title">New Note</div><button class="mclose" onclick="closeModal('mn')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody">
+      <div class="fmg"><label class="fml">Note Title</label><input type="text" id="nt" placeholder="What did you learn?"></div>
+      <div class="fmr">
+        <div class="fmg"><label class="fml">Category</label><select id="ncat"></select></div>
+        <div class="fmg"><label class="fml">Source (optional)</label><input type="text" id="nsrc" placeholder="Article / video title"></div>
+      </div>
+      <div class="fmg"><label class="fml">Notes</label><textarea id="nb" rows="8" placeholder="Key takeaways, quotes, reflections…"></textarea></div>
+    </div>
+    <div class="mft"><button class="btn btn-g" onclick="closeModal('mn')">Cancel</button><button class="btn btn-p" onclick="saveNote()">Save Note</button></div>
+  </div>
+</div>
+
+<!-- View Note -->
+<div class="ov" id="mvn">
+  <div class="modal" style="width:580px">
+    <div class="mhd">
+      <div class="mtitle" id="vn-t"></div>
+      <div style="display:flex;gap:7px;align-items:center">
+        <button class="bic" id="vn-edit" title="Edit"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="mclose" onclick="closeModal('mvn')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+    </div>
+    <div class="mbody"><div class="tagrow" id="vn-tags"></div><div class="nvb" id="vn-b"></div></div>
+  </div>
+</div>
+
+<!-- New Category -->
+<div class="ov" id="mcat">
+  <div class="modal" style="width:380px">
+    <div class="mhd"><div class="mtitle">New Category</div><button class="mclose" onclick="closeModal('mcat')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="mbody">
+      <div class="fmg"><label class="fml">Category Name</label><input type="text" id="catn" placeholder="e.g. Philosophy, Programming…"></div>
+      <div class="fmr">
+        <div class="fmg"><label class="fml">Icon (emoji)</label><input type="text" id="cati" placeholder="🧠" maxlength="4" style="font-size:20px;text-align:center;"></div>
+        <div class="fmg"><label class="fml">Color</label><select id="catc"><option value="#64c4ac">Sage</option><option value="#d4b978">Gold</option><option value="#e08080">Rose</option><option value="#a89ed4">Lavender</option><option value="#6eb5d4">Sky</option><option value="#e09060">Coral</option></select></div>
+      </div>
+      <div class="fmg"><label class="fml">Description</label><input type="text" id="catd" placeholder="What's this category about?"></div>
+    </div>
+    <div class="mft"><button class="btn btn-g" onclick="closeModal('mcat')">Cancel</button><button class="btn btn-p" onclick="saveCat()">Create</button></div>
+  </div>
+</div>
+
+<!-- Schedule Goal Modal -->
+<div class="ov" id="m-sched-goal">
+  <div class="modal" style="width:440px">
+    <div class="mhd">
+      <div class="mtitle">Schedule Learning Plan</div>
+      <button class="mclose" onclick="closeModal('m-sched-goal')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="mbody">
+      <div style="background:rgba(192,132,252,0.08);border:1px solid rgba(192,132,252,0.15);border-radius:10px;padding:13px;margin-bottom:18px;font-size:13px;color:var(--text-m);line-height:1.7">
+        Week 1 sessions will be scheduled starting from the date you choose. You can always reschedule individual items later.
+      </div>
+      <div class="fmg">
+        <label class="fml">Goal Title</label>
+        <div id="sg-title" style="font-size:15px;font-weight:600;color:var(--text);padding:4px 0"></div>
+      </div>
+      <div class="fmg">
+        <label class="fml">Start Week 1 from</label>
+        <input type="date" id="sg-start" style="font-size:16px;">
+      </div>
+      <div id="sg-preview" style="margin-top:4px;font-size:12px;color:var(--text-m);line-height:1.8"></div>
+    </div>
+    <div class="mft">
+      <button class="btn btn-g" onclick="closeModal('m-sched-goal')">Cancel</button>
+      <button class="btn btn-p" onclick="confirmAddGoal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Add Goal &amp; Schedule
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// CURRICULA AUTH — isolated script block
+// Runs independently of the main app JS
+// ══════════════════════════════════════
+
+window.CurriculaAuth = (function() {
+
+  function sk(uid, k) { return 'curricula_' + uid + '_' + k; }
+
+  function loadUsers() {
+    try { return JSON.parse(localStorage.getItem('curricula_users') || '{}'); }
+    catch(e) { return {}; }
+  }
+  function saveUsers(u) {
+    localStorage.setItem('curricula_users', JSON.stringify(u));
+  }
+  function loadSession() {
+    try { return JSON.parse(localStorage.getItem('curricula_sess') || 'null'); }
+    catch(e) { return null; }
+  }
+  function saveSession(s) {
+    localStorage.setItem('curricula_sess', JSON.stringify(s));
+  }
+  function loadData(uid) {
+    try { var r = localStorage.getItem(sk(uid,'data')); return r ? JSON.parse(r) : null; }
+    catch(e) { return null; }
+  }
+  function saveData(uid, d) {
+    localStorage.setItem(sk(uid,'data'), JSON.stringify(d));
+  }
+
+  function hashPass(p) {
+    var h = 0;
+    for (var i = 0; i < p.length; i++) {
+      h = (Math.imul(31, h) + p.charCodeAt(i)) | 0;
+    }
+    return h.toString(36);
+  }
+
+  function showErr(id, msg) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.textContent = msg;
+      el.style.display = msg ? 'block' : 'none';
+    }
+  }
+
+  function getVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value : '';
+  }
+
+  function setVal(id, v) {
+    var el = document.getElementById(id);
+    if (el) el.value = v;
+  }
+
+  function show(id) {
+    var el = document.getElementById(id);
+    if (el) el.style.display = 'block';
+  }
+  function hide(id) {
+    var el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  }
+
+  function swTab(t) {
+    if (t === 'login') {
+      show('af-login'); hide('af-signup');
+      document.getElementById('at-login').className = 'auth-tab active';
+      document.getElementById('at-signup').className = 'auth-tab';
+    } else {
+      hide('af-login'); show('af-signup');
+      document.getElementById('at-login').className = 'auth-tab';
+      document.getElementById('at-signup').className = 'auth-tab active';
+    }
+    showErr('lerr',''); showErr('serr','');
+  }
+
+  function togglePwd(inputId, btnId) {
+    var input = document.getElementById(inputId);
+    var btn   = document.getElementById(btnId);
+    if (!input) return;
+    var show = (input.type === 'password');
+    input.type = show ? 'text' : 'password';
+    if (btn) btn.textContent = show ? 'Hide' : 'Show';
+  }
+
+  function doLogin() {
+    showErr('lerr','');
+    var email = getVal('le').trim().toLowerCase();
+    var pass  = getVal('lp');
+    if (!email) { showErr('lerr', 'Please enter your email.'); return; }
+    if (!pass)  { showErr('lerr', 'Please enter your password.'); return; }
+
+    var users = loadUsers();
+    var uid   = null;
+    var keys  = Object.keys(users);
+    for (var i = 0; i < keys.length; i++) {
+      if (users[keys[i]].email === email) { uid = keys[i]; break; }
+    }
+    if (!uid) {
+      showErr('lerr', 'No account with this email. Please create one.');
+      return;
+    }
+    if (users[uid].hash !== hashPass(pass)) {
+      showErr('lerr', 'Wrong password. Please try again.');
+      setVal('lp', '');
+      return;
+    }
+    loginAs({ uid: uid, email: email, name: users[uid].name });
+  }
+
+  function doSignup() {
+    showErr('serr','');
+    var name  = getVal('sn').trim();
+    var email = getVal('se').trim().toLowerCase();
+    var pass  = getVal('sp');
+
+    if (!name)  { showErr('serr', 'Please enter your name.'); return; }
+    if (!email || email.indexOf('@') === -1) {
+      showErr('serr', 'Please enter a valid email.'); return;
+    }
+    if (!pass)          { showErr('serr', 'Please enter a password.'); return; }
+    if (pass.length < 6){ showErr('serr', 'Password must be at least 6 characters.'); return; }
+
+    var users = loadUsers();
+    var keys  = Object.keys(users);
+    for (var i = 0; i < keys.length; i++) {
+      if (users[keys[i]].email === email) {
+        showErr('serr', 'Email already registered. Please sign in.');
+        swTab('login');
+        setVal('le', email);
+        return;
+      }
+    }
+
+    var uid = 'u_' + Date.now();
+    users[uid] = { email: email, name: name, hash: hashPass(pass) };
+    saveUsers(users);
+
+    // Create fresh data for user
+    var fresh = {
+      categories:[
+        {id:1,name:'Philosophy',icon:'🏛',color:'#d4b978',desc:'Ancient and modern philosophy'},
+        {id:2,name:'Technology',icon:'💻',color:'#64c4ac',desc:'Programming, AI, and tech'},
+        {id:3,name:'Psychology',icon:'🧠',color:'#a89ed4',desc:'Mind, behavior, cognition'},
+      ],
+      content:[], notes:[], goals:[],
+      streak:{count:0,lastDate:null,dates:[]},
+      nextId:10, selDay:null
+    };
+    saveData(uid, fresh);
+    loginAs({ uid: uid, email: email, name: name });
+  }
+
+  function loginAs(user) {
+    saveSession(user);
+    hide('auth-screen');
+    show('app');
+    // Remove hidden class from app
+    var app = document.getElementById('app');
+    if (app) app.className = '';
+
+    var av = document.getElementById('uav');
+    if (av) av.textContent = user.name[0].toUpperCase();
+    var un = document.getElementById('uname');
+    if (un) un.textContent = user.name;
+
+    // Hand off to main app
+    if (typeof window.appInit === 'function') {
+      window.appInit(user, loadData(user.uid));
+    }
+  }
+
+  function doLogout() {
+    localStorage.removeItem('curricula_sess');
+    var app = document.getElementById('app');
+    if (app) { app.className = 'hidden'; }
+    show('auth-screen');
+    setVal('le',''); setVal('lp',''); setVal('sp','');
+    showErr('lerr',''); showErr('serr','');
+    swTab('login');
+  }
+
+  // Boot — check for existing session
+  function boot() {
+    // wire up Enter keys
+    function onEnter(id, fn) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') { e.preventDefault(); fn(); }
+        });
+      }
+    }
+    onEnter('le', doLogin);
+    onEnter('lp', doLogin);
+    onEnter('sn', doSignup);
+    onEnter('se', doSignup);
+    onEnter('sp', doSignup);
+
+    // Try restoring session
+    var sess = loadSession();
+    if (sess && sess.uid) {
+      var users = loadUsers();
+      if (users[sess.uid]) {
+        loginAs(sess);
+        return;
+      }
+    }
+
+    // Show auth screen
+    show('auth-screen');
+    var app = document.getElementById('app');
+    if (app) app.className = 'hidden';
+    setTimeout(function() {
+      var el = document.getElementById('le');
+      if (el) el.focus();
+    }, 100);
+  }
+
+  // Expose to global scope for onclick handlers
+  window.swTab     = swTab;
+  window.togglePwd = togglePwd;
+  window.doLogin   = doLogin;
+  window.doSignup  = doSignup;
+  window.doLogout  = doLogout;
+
+  // Run boot when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  return { loadData: loadData, saveData: saveData, loadUsers: loadUsers };
+})();
+</script>
+
+<script>
+// ── STORAGE ──
+const SK=(uid,k)=>`curricula_${uid}_${k}`;
+const loadUD=uid=>{try{const r=localStorage.getItem(SK(uid,'data'));return r?JSON.parse(r):null;}catch{return null;}};
+const saveUD=(uid,d)=>localStorage.setItem(SK(uid,'data'),JSON.stringify(d));
+const loadUs=()=>{try{return JSON.parse(localStorage.getItem('curricula_users')||'{}');}catch{return {};}};
+const saveUs=u=>localStorage.setItem('curricula_users',JSON.stringify(u));
+const loadSess=()=>{try{return JSON.parse(localStorage.getItem('curricula_sess')||'null');}catch{return null;}};
+const saveSess=s=>localStorage.setItem('curricula_sess',JSON.stringify(s));
+const clearSess=()=>localStorage.removeItem('curricula_sess');
+
+// ── STATE ──
+let CU=null; // current user {uid,email,name}
+let S=null;  // live data
+
+const freshS=()=>({
+  categories:[
+    {id:1,name:'Philosophy',icon:'🏛',color:'#d4b978',desc:'Ancient and modern philosophy'},
+    {id:2,name:'Technology',icon:'💻',color:'#64c4ac',desc:'Programming, AI, and tech'},
+    {id:3,name:'Psychology',icon:'🧠',color:'#a89ed4',desc:'Mind, behavior, cognition'},
+  ],
+  content:[],notes:[],goals:[],
+  streak:{count:0,lastDate:null,dates:[]},
+  nextId:10,selDay:null,
+});
+
+const save=()=>{if(CU)saveUD(CU.uid,S);};
+
+// ── AUTH handled by isolated auth script above ──
+
+// ── STREAK ──
+const todayS=()=>{
+  const d=new Date();
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+};
+const dateToStr=d=>{
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+};
+
+function onChecked(){
+  const ts=todayS();
+  const st=S.streak;
+  if(!st.dates.includes(ts)) st.dates.push(ts);
+  // recalc
+  const sorted=[...new Set(st.dates)].sort();
+  let streak=0,prev=null;
+  for(const d of sorted){
+    if(!prev){streak=1;}
+    else{const diff=Math.round((new Date(d)-new Date(prev))/86400000);if(diff===1)streak++;else if(diff>1)streak=1;}
+    prev=d;
+  }
+  const last=sorted[sorted.length-1];
+  if(last){const diff=Math.round((new Date(ts)-new Date(last))/86400000);if(diff>1)streak=0;}
+  st.count=streak;st.lastDate=ts;
+  save();renderStreak();
+}
+function renderStreak(){
+  const c=S.streak.count||0;
+  document.getElementById('stnum').textContent=c;
+  document.getElementById('mst').textContent=c;
+  document.getElementById('stdate').textContent=S.streak.lastDate?`Last active: ${S.streak.lastDate}`:`Start your streak today`;
+}
+
+// ── NAV ──
+const VIEWS=['today','schedule','categories','library','notes','goals','ai'];
+const BNMAP={today:'bn-today',schedule:'bn-schedule',library:'bn-library',notes:'bn-notes',ai:'bn-ai',categories:'bn-library',goals:'bn-ai'};
+function nav(name){
+  VIEWS.forEach(v=>{document.getElementById('view-'+v).classList.toggle('active',v===name);const n=document.getElementById('nav-'+v);if(n)n.classList.toggle('active',v===name);});
+  document.querySelectorAll('.bni').forEach(b=>b.classList.remove('active'));
+  const bn=document.getElementById(BNMAP[name]);if(bn)bn.classList.add('active');
+  document.querySelector('.main').scrollTop=0;
+  if(name==='schedule')renderCal();
+  if(name==='ai')renderAIGoals();
+}
+
+// ── INIT ──
+const DAYNAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function initApp(){
+  const now=new Date();
+  document.getElementById('today-sub').textContent=now.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  if(!S.selDay) S.selDay=todayS();
+  renderStreak();renderToday();renderCal();renderCats();renderLib();renderNotes();renderGoals();
+  syncCatSels();buildDaySel();
+}
+
+// ── CONTENT CARD ──
+function ccHtml(c,opts={}){
+  const cat=S.categories.find(x=>x.id===c.cat)||{name:'Uncategorized',color:'#555',icon:'📁'};
+  return `<div class="cc${c.done?' done':''}" id="cc-${c.id}">
+    <button class="chk" onclick="toggleDone(${c.id},event)">${c.done?`<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`:''}</button>
+    <div><span class="bdg bdg-${c.type}">${c.type}</span></div>
+    <div class="ci">
+      <div class="ct">${c.title}</div>
+      <div class="cm">
+        <span class="cmi"><span class="cdot" style="background:${cat.color}"></span>${cat.name}</span>
+        ${c.duration?`<span class="cmi"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${c.duration}</span>`:''}
+        ${c.dateStr&&opts.showDate?`<span class="cmi"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${c.dateStr}</span>`:''}
+        ${c.url?`<a class="ol" href="${c.url}" target="_blank"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Open</a>`:''}
+      </div>
+    </div>
+    <div class="ca">
+      <button class="bic" title="Note" onclick="openNoteFromContent(${c.id},event)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></button>
+      ${!c.dateStr?`<button class="btn btn-g btn-sm" onclick="quickSched(${c.id})">Schedule</button>`:''}
+      <button class="bic" style="color:var(--rose)" title="Delete" onclick="delContent(${c.id},event)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg></button>
+    </div>
+  </div>`;
+}
+
+function toggleDone(id,e){
+  if(e)e.stopPropagation();
+  const item=S.content.find(c=>c.id===id);
+  if(!item)return;
+  item.done=!item.done;
+  if(item.done)onChecked();
+  save();renderToday();renderCal();renderLib();
+}
+function delContent(id,e){
+  if(e)e.stopPropagation();
+  S.content=S.content.filter(c=>c.id!==id);
+  save();renderToday();renderCal();renderLib();renderCats();
+  toast('Item removed');
+}
+function quickSched(id){
+  // open add content modal pre-filled for scheduling
+  openAddContent(false,false,id);
+}
+
+// ── TODAY ──
+function renderToday(){
+  const ts=todayS();
+  const items=S.content.filter(c=>c.dateStr===ts);
+  const done=items.filter(c=>c.done).length;
+  document.getElementById('done-c').textContent=done;
+  document.getElementById('tot-c').textContent=items.length;
+  const pct=items.length?Math.round(done/items.length*100):0;
+  document.getElementById('tprog').style.width=pct+'%';
+  const list=document.getElementById('today-list');
+  if(!items.length){list.innerHTML=empHtml('calendar','Nothing scheduled today','Add content for today or schedule from the Library.');return;}
+  list.innerHTML=items.map(c=>ccHtml(c)).join('');
+}
+
+// ── CALENDAR ──
+let calDays=[];
+function buildCalDays(){
+  const days=[];const ref=new Date();ref.setHours(0,0,0,0);
+  const start=new Date(ref);start.setDate(start.getDate()-7);
+  for(let i=0;i<52;i++){const d=new Date(start);d.setDate(start.getDate()+i);days.push(d);}
+  return days;
+}
+function renderCal(){
+  calDays=buildCalDays();
+  const grid=document.getElementById('cal-grid');
+  const ts=todayS();
+  let lastM=-1,html='';
+  calDays.forEach(d=>{
+    const ds=dateToStr(d);
+    const isT=ds===ts,isSel=ds===S.selDay;
+    const has=S.content.some(c=>c.dateStr===ds);
+    const m=d.getMonth();
+    if(m!==lastM){html+=`<div class="cal-ml">${MONTHS[m]}</div>`;lastM=m;}
+    html+=`<div class="cd${isT?' today-m':''}${isSel?' sel':''}" onclick="selDay('${ds}',this)" id="cd-${ds}">
+      <span class="cdn">${DAYNAMES[d.getDay()]}</span>
+      <span class="cdd">${d.getDate()}</span>
+      ${has?'<div class="cddot"></div>':'<div style="width:4px;height:4px"></div>'}
+    </div>`;
+  });
+  grid.innerHTML=html;
+  setTimeout(()=>{const el=document.getElementById('cd-'+ts);if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});},80);
+  renderSched();
+}
+function selDay(ds,el){
+  S.selDay=ds;save();
+  document.querySelectorAll('.cd').forEach(d=>d.classList.remove('sel'));
+  if(el)el.classList.add('sel');
+  renderSched();
+}
+function renderSched(){
+  const lbl=document.getElementById('sch-lbl');
+  const list=document.getElementById('sch-list');
+  if(!S.selDay){lbl.textContent='Select a day above';list.innerHTML='';return;}
+  const d=new Date(S.selDay+'T00:00:00');
+  lbl.textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const items=S.content.filter(c=>c.dateStr===S.selDay);
+  if(!items.length){list.innerHTML=empHtml('calendar','Nothing scheduled','Add content or pick from the Library.');return;}
+  list.innerHTML=items.map(c=>ccHtml(c)).join('');
+}
+
+// ── LIBRARY ──
+let libF='all';
+function renderLib(){
+  const list=document.getElementById('lib-list');
+  let items=[...S.content];
+  if(libF!=='all')items=items.filter(c=>c.type===libF);
+  if(!items.length){list.innerHTML=empHtml('book','No content yet','Add articles, videos, podcasts or books to your library.');return;}
+  list.innerHTML=items.map(c=>ccHtml(c,{showDate:true})).join('');
+}
+function filtLib(t,el){
+  libF=t;
+  document.querySelectorAll('#lib-tabs .tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');renderLib();
+}
+
+// ── CATS ──
+function renderCats(){
+  const grid=document.getElementById('cats-grid');
+  let html=S.categories.map(cat=>{
+    const count=S.content.filter(c=>c.cat===cat.id).length;
+    const done=S.content.filter(c=>c.cat===cat.id&&c.done).length;
+    const pct=count?Math.round(done/count*100):0;
+    return `<div class="catc" onclick="nav('library')">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${cat.color};opacity:0.6;border-radius:var(--r) var(--r) 0 0"></div>
+      <div class="cati" style="background:${cat.color}15;border:1px solid ${cat.color}25"><span style="font-size:17px">${cat.icon}</span></div>
+      <div class="catn">${cat.name}</div>
+      <div class="catct">${count} item${count!==1?'s':''} · ${pct}% done</div>
+      <div class="catpb"><div class="catpbf" style="width:${pct}%;background:${cat.color}"></div></div>
+    </div>`;
+  }).join('');
+  html+=`<div class="catc catadd" onclick="openCat()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><div style="font-size:13px">New Category</div></div>`;
+  grid.innerHTML=html;
+}
+
+// ── NOTES ──
+function renderNotes(){
+  const grid=document.getElementById('notes-grid');
+  if(!S.notes.length){grid.innerHTML=`<div style="grid-column:1/-1">${empHtml('file','No notes yet','Tap the note icon on any content item, or create one directly.')}</div>`;return;}
+  grid.innerHTML=S.notes.map(n=>{
+    const cat=S.categories.find(c=>c.id===n.cat)||{name:'General',color:'#888',icon:'📁'};
+    return `<div class="nc" onclick="viewNote(${n.id})">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${cat.color};opacity:0.7;border-radius:var(--r) var(--r) 0 0"></div>
+      <div class="nct" style="background:${cat.color}15;color:${cat.color};border:1px solid ${cat.color}28">${cat.icon} ${cat.name}</div>
+      <div class="ntitle">${n.title}</div>
+      <div class="nprev">${n.body}</div>
+      <div class="nfoot"><div class="ndate">${n.date||''}</div>${n.source?`<div class="nsrc">${n.source}</div>`:''}</div>
+    </div>`;
+  }).join('');
+}
+
+function viewNote(id){
+  const n=S.notes.find(x=>x.id===id);if(!n)return;
+  const cat=S.categories.find(c=>c.id===n.cat)||{name:'General',color:'#888',icon:'📁'};
+  document.getElementById('vn-t').textContent=n.title;
+  document.getElementById('vn-tags').innerHTML=`<span class="tag">${cat.icon} ${cat.name}</span>${n.source?`<span class="tag">📎 ${n.source}</span>`:''}${n.date?`<span class="tag">📅 ${n.date}</span>`:''}`;
+  document.getElementById('vn-b').textContent=n.body;
+  document.getElementById('vn-edit').onclick=()=>{closeModal('mvn');editNote(id);};
+  openModal('mvn');
+}
+function editNote(id){
+  const n=S.notes.find(x=>x.id===id);if(!n)return;
+  syncCatSels();
+  document.getElementById('mn-title').textContent='Edit Note';
+  document.getElementById('mn-title').dataset.eid=id;
+  document.getElementById('nt').value=n.title;
+  document.getElementById('ncat').value=n.cat;
+  document.getElementById('nsrc').value=n.source||'';
+  document.getElementById('nb').value=n.body;
+  openModal('mn');
+}
+
+// ── GOALS ──
+function renderGoals(){
+  const list=document.getElementById('goals-list');
+  if(!S.goals.length){list.innerHTML=empHtml('target','No goals yet','Use the AI Planner to generate a structured learning goal.');return;}
+  list.innerHTML=S.goals.map(g=>goalHtml(g)).join('');
+}
+function goalHtml(g){
+  const dl=new Date(g.deadline);
+  const days=Math.ceil((dl-new Date())/86400000);
+  const dlbl=days>0?`${days} days left`:days===0?'Due today':'Overdue';
+  return `<div class="gc">
+    <div class="ghead">
+      <div class="gt">${g.title}</div>
+      <div style="display:flex;gap:7px;align-items:center">
+        <span class="gchip">${dlbl}</span>
+        <button class="bic" style="color:var(--rose)" onclick="delGoal(${g.id})"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M9 6V4h6v2"/></svg></button>
+      </div>
+    </div>
+    <div class="gdesc">${g.desc}</div>
+    <div class="mss">${g.milestones.map((m,i)=>`<div class="ms${m.done?' done':''}" onclick="toggleMS(${g.id},${i})"><div class="mschk">${m.done?`<svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`:''}</div><span>${m.text}</span></div>`).join('')}</div>
+    <div class="gbar"><div class="gbarf" style="width:${g.progress}%"></div></div>
+  </div>`;
+}
+function toggleMS(gId,i){
+  const g=S.goals.find(x=>x.id===gId);if(!g)return;
+  g.milestones[i].done=!g.milestones[i].done;
+  g.progress=Math.round(g.milestones.filter(m=>m.done).length/g.milestones.length*100);
+  save();renderGoals();renderAIGoals();
+}
+function delGoal(id){
+  // Remove goal
+  S.goals=S.goals.filter(g=>g.id!==id);
+  save();
+  renderGoals();
+  renderAIGoals();
+  toast('Goal deleted');
+}
+function renderAIGoals(){
+  const list=document.getElementById('ai-goals');
+  list.innerHTML=S.goals.length?S.goals.map(g=>goalHtml(g)).join(''):empHtml('target','No active goals','Generate a plan above to create your first goal.');
+}
+
+// ── AI PLANNER ──
+async function callClaude(messages, maxTokens=2000){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:maxTokens,
+      tools:[{type:'web_search_20250305',name:'web_search'}],
+      messages
+    })
+  });
+  if(!res.ok){const e=await res.text();throw new Error(`API ${res.status}: ${e.slice(0,200)}`);}
+  return res.json();
+}
+
+function extractText(data){
+  return (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+
+function parseJSON(text){
+  const clean=text.replace(/```json\s*/gi,'').replace(/```\s*/g,'').trim();
+  const s=clean.indexOf('{'),e=clean.lastIndexOf('}');
+  if(s===-1||e===-1) throw new Error('No JSON object found in response');
+  return JSON.parse(clean.slice(s,e+1));
+}
+
+async function genPlan(){
+  const goal=document.getElementById('ai-goal').value.trim();
+  if(!goal){toast('Please describe your learning goal');return;}
+  const time=document.getElementById('ai-t').value;
+  const daily=document.getElementById('ai-d').value;
+  const level=document.getElementById('ai-l').value;
+  const types=[...document.querySelectorAll('#ai-chips .chip.sel')].map(c=>c.textContent.trim()).join(', ')||'articles and videos';
+
+  const resp=document.getElementById('ai-resp');
+  const think=document.getElementById('ai-think');
+  const out=document.getElementById('ai-out');
+  const btn=document.getElementById('ai-btn');
+  const thinkTxt=think.querySelector('span');
+
+  resp.classList.add('show');think.style.display='flex';out.style.display='none';
+  btn.disabled=true;btn.style.opacity='0.5';
+
+  try{
+    // ── STEP 1: Search for real resources ─────────────────────────────────
+    thinkTxt.textContent='Searching the web for the best resources…';
+
+    const searchPrompt=`I want to learn: "${goal}"
+Timeframe: ${time} | Daily time: ${daily} | Level: ${level} | Preferred formats: ${types}
+
+Use web_search to find the best, most trusted, freely-available learning resources for this topic. Search for:
+1. Best beginner/intermediate resources (articles, YouTube channels, courses, podcasts) for "${goal}"
+2. Specific recommended content pieces with real URLs
+
+After searching, return ONLY a JSON array of resources you found. No markdown, no explanation:
+[
+  {
+    "title": "Resource title",
+    "type": "article|video|podcast|book",
+    "url": "https://actual-url.com",
+    "source": "Source name e.g. YouTube, Medium, freeCodeCamp",
+    "duration": "estimated time e.g. 20 min",
+    "description": "1 sentence on what this covers",
+    "week": 1,
+    "day": "Mon"
+  }
+]
+
+Find 8-14 real resources spread across the timeframe. Prioritise: YouTube (free videos), established blogs, official docs, reputable podcasts. Only include resources you found via search with real URLs.`;
+
+    const searchData=await callClaude([{role:'user',content:searchPrompt}], 2000);
+
+    // extract resources from tool results + text
+    let resourcesText='';
+    for(const block of (searchData.content||[])){
+      if(block.type==='text') resourcesText+=block.text;
+    }
+
+    let resources=[];
+    try{ resources=parseJSON('['+resourcesText.slice(resourcesText.indexOf('['),resourcesText.lastIndexOf(']')+1).slice(1,-1)+']'); }
+    catch{
+      // try direct parse
+      try{
+        const arr=JSON.parse(resourcesText.slice(resourcesText.indexOf('['),resourcesText.lastIndexOf(']')+1));
+        resources=arr;
+      }catch{ resources=[]; }
+    }
+
+    // ── STEP 2: Build structured plan around real resources ───────────────
+    thinkTxt.textContent='Building your personalised curriculum…';
+
+    const resourceList=resources.length>0
+      ? resources.map((r,i)=>`${i+1}. [${r.type}] "${r.title}" — ${r.url} (${r.duration}) — ${r.description}`).join('\n')
+      : 'No specific resources found yet — generate realistic ones with plausible URLs.';
+
+    const planPrompt=`Create a structured learning plan for: "${goal}"
+Timeframe: ${time} | Daily time: ${daily} | Level: ${level}
+
+Real resources found via web search:
+${resourceList}
+
+Return ONLY raw JSON. No markdown fences. Start immediately with {:
+{
+  "title": "Short goal title max 6 words",
+  "summary": "2-sentence motivating overview of this learning journey",
+  "weeks": [
+    {
+      "label": "Week 1",
+      "theme": "What this week focuses on",
+      "days": [
+        {
+          "day": "Mon",
+          "title": "Session title",
+          "type": "article",
+          "desc": "What to do, what you will learn (1-2 sentences)",
+          "duration": "25 min",
+          "url": "https://real-url-from-search-or-empty",
+          "source": "YouTube / freeCodeCamp / etc"
+        }
+      ]
+    }
+  ],
+  "milestones": ["Milestone 1","Milestone 2","Milestone 3","Milestone 4","Milestone 5"]
+}
+
+Rules: Use the real resources found. Max 3 sessions/day. type = article|video|podcast|book. Include url when known.`;
+
+    const planData=await callClaude([{role:'user',content:planPrompt}], 2000);
+    const planText=extractText(planData);
+    const plan=parseJSON(planText);
+
+    // ── RENDER ─────────────────────────────────────────────────────────────
+    think.style.display='none';out.style.display='block';
+
+    let h=`<div style="margin-bottom:20px">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px">${plan.title}</div>
+      <div style="font-size:13px;color:var(--text-m);line-height:1.75">${plan.summary}</div>
+    </div>`;
+
+    (plan.weeks||[]).forEach(w=>{
+      h+=`<div class="pw"><div class="pwl">${w.label} — ${w.theme}</div>`;
+      (w.days||[]).forEach(d=>{
+        const hasUrl=d.url&&d.url.startsWith('http');
+        h+=`<div class="pi">
+          <div class="pid">${d.day}</div>
+          <div class="pib">
+            <div class="pit">
+              ${hasUrl?`<a href="${d.url}" target="_blank" style="color:var(--text);text-decoration:none;font-weight:500">${d.title}</a>`:d.title}
+              <span class="bdg bdg-${d.type||'article'}">${d.type||'article'}</span>
+              <span style="color:var(--text-d);font-size:10px;font-family:'JetBrains Mono',monospace">${d.duration}</span>
+              ${d.source?`<span style="color:var(--lav);font-size:10px;font-family:'JetBrains Mono',monospace">${d.source}</span>`:''}
+            </div>
+            <div class="pidc">${d.desc}</div>
+            ${hasUrl?`<a href="${d.url}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:11px;color:var(--accent);text-decoration:none;opacity:0.8"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>${d.url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]}</a>`:''}
+          </div>
+        </div>`;
+      });
+      h+='</div>';
+    });
+
+    // Store plan globally so the button can safely reference it
+    window._pendingPlan = plan;
+    h+=`<button class="btn btn-p" style="margin-top:14px" onclick="openSchedGoalModal()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add as Goal &amp; Choose Start Date
+    </button>`;
+    out.innerHTML=h;
+
+  }catch(e){
+    console.error(e);
+    think.style.display='none';out.style.display='block';
+    out.innerHTML=`<div style="color:var(--rose);font-size:13px;line-height:1.7;padding:14px 0">
+      <strong>Could not generate plan.</strong><br>
+      Please make sure you are using this app through <strong>claude.ai</strong>.<br>
+      <small style="color:var(--text-d)">Error: ${e.message}</small>
+    </div>`;
+  }
+  btn.disabled=false;btn.style.opacity='1';
+}
+
+function openSchedGoalModal(){
+  const plan=window._pendingPlan;
+  if(!plan){toast('No plan found — please generate a plan first');return;}
+  // Default start = tomorrow
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  const tomorrowStr=dateToStr(tomorrow);
+  document.getElementById('sg-title').textContent=plan.title||'Learning Plan';
+  document.getElementById('sg-start').value=tomorrowStr;
+  document.getElementById('sg-start').min=dateToStr(new Date());
+  updateSchedPreview();
+  document.getElementById('sg-start').oninput=updateSchedPreview;
+  openModal('m-sched-goal');
+}
+
+function updateSchedPreview(){
+  const plan=window._pendingPlan;
+  const startVal=document.getElementById('sg-start').value;
+  if(!plan||!startVal){document.getElementById('sg-preview').textContent='';return;}
+  const days=(plan.weeks&&plan.weeks[0])?plan.weeks[0].days:[];
+  if(!days.length){document.getElementById('sg-preview').textContent='';return;}
+  const start=new Date(startVal+'T00:00:00');
+  const lines=days.slice(0,4).map((d,i)=>{
+    const dd=new Date(start);dd.setDate(start.getDate()+i);
+    return dd.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' — '+d.title;
+  });
+  if(days.length>4) lines.push(`+ ${days.length-4} more sessions…`);
+  document.getElementById('sg-preview').innerHTML=
+    '<div style="color:var(--text-d);font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px">Week 1 Preview</div>'+
+    lines.map(l=>`<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.05)">${l}</div>`).join('');
+}
+
+function confirmAddGoal(){
+  const plan=window._pendingPlan;
+  if(!plan){toast('No plan found');return;}
+  const startVal=document.getElementById('sg-start').value;
+  if(!startVal){toast('Please pick a start date');return;}
+  const start=new Date(startVal+'T00:00:00');
+  const numWeeks=plan.weeks?plan.weeks.length:2;
+  const dl=new Date(start);dl.setDate(start.getDate()+numWeeks*7);
+  // Add goal
+  const gid=S.nextId++;
+  S.goals.push({
+    id:gid,
+    title:plan.title,
+    deadline:dateToStr(dl),
+    desc:plan.summary,
+    milestones:(plan.milestones||[]).map(m=>({text:m,done:false})),
+    progress:0
+  });
+  // Schedule week 1 sessions from chosen start date
+  if(plan.weeks&&plan.weeks[0]){
+    plan.weeks[0].days.forEach((d,i)=>{
+      const dd=new Date(start);dd.setDate(start.getDate()+i);
+      S.content.push({
+        id:S.nextId++,
+        title:d.title,
+        type:(['article','video','podcast','book'].includes(d.type)?d.type:'article'),
+        cat:S.categories[0]?.id||1,
+        duration:d.duration||'',
+        dateStr:dateToStr(dd),
+        done:false,
+        url:d.url||''
+      });
+    });
+  }
+  save();
+  closeModal('m-sched-goal');
+  renderGoals();renderAIGoals();renderToday();renderCal();renderLib();
+  const startLabel=new Date(startVal+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  toast(`Goal added! Week 1 scheduled from ${startLabel}.`);
+}
+
+// ── MODALS ──
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show');}));
+
+function syncCatSels(){
+  const opts=S.categories.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+  ['ccat','ncat'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});
+}
+function buildDaySel(){
+  const sel=document.getElementById('cday');
+  sel.innerHTML=`<option value="">— Unscheduled (Library only) —</option>`;
+  const now=new Date();
+  for(let i=0;i<45;i++){
+    const d=new Date(now);d.setDate(now.getDate()+i);
+    const ds=dateToStr(d);
+    const lbl=i===0?`Today (${ds})`:i===1?`Tomorrow (${ds})`:d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    sel.innerHTML+=`<option value="${ds}">${lbl}</option>`;
+  }
+}
+
+let _forToday=false,_libOnly=false,_schedId=null;
+function openAddContent(forToday=false,libOnly=false,schedId=null){
+  syncCatSels();buildDaySel();
+  _forToday=forToday;_libOnly=libOnly;_schedId=schedId;
+  document.getElementById('mc-title').textContent=schedId?'Schedule Item':'Add Content';
+  document.getElementById('ct').value='';document.getElementById('cdur').value='';document.getElementById('curl').value='';document.getElementById('ctype').value='article';
+  if(schedId){
+    const item=S.content.find(c=>c.id===schedId);
+    if(item){document.getElementById('ct').value=item.title;document.getElementById('ctype').value=item.type;document.getElementById('ccat').value=item.cat;document.getElementById('cdur').value=item.duration||'';document.getElementById('curl').value=item.url||'';}
+    document.getElementById('cday').value=S.selDay||'';
+    document.getElementById('lib-pick').style.display='none';
+  } else {
+    document.getElementById('cday').value=forToday?todayS():(S.selDay||'');
+    const unsch=S.content.filter(c=>!c.dateStr);
+    const lp=document.getElementById('lib-pick');
+    const lpl=document.getElementById('lib-pick-list');
+    if(unsch.length&&!forToday){
+      lp.style.display='block';
+      lpl.innerHTML=unsch.map(c=>`<div class="lpr" onclick="pickLib(${c.id})"><span class="bdg bdg-${c.type}">${c.type}</span><span style="flex:1;font-size:13px;color:var(--text)">${c.title}</span><span style="font-size:11px;color:var(--text-m)">${c.duration||''}</span></div>`).join('');
+    } else lp.style.display='none';
+  }
+  openModal('mc');
+}
+function pickLib(id){
+  const day=document.getElementById('cday').value;
+  if(!day){toast('Select a day first');return;}
+  const item=S.content.find(c=>c.id===id);
+  if(item){item.dateStr=day;save();closeModal('mc');renderToday();renderCal();renderSched();renderLib();toast('Scheduled!');}
+}
+function saveContent(){
+  const title=document.getElementById('ct').value.trim();
+  if(!title){toast('Please enter a title');return;}
+  const day=document.getElementById('cday').value;
+  if(_schedId){
+    const item=S.content.find(c=>c.id===_schedId);
+    if(item){item.dateStr=day||undefined;item.title=title;}
+  } else {
+    S.content.push({id:S.nextId++,title,type:document.getElementById('ctype').value,cat:parseInt(document.getElementById('ccat').value),duration:document.getElementById('cdur').value,dateStr:day||undefined,done:false,url:document.getElementById('curl').value.trim()});
+  }
+  save();closeModal('mc');renderToday();renderCal();renderSched();renderLib();renderCats();toast('Saved!');
+}
+
+// NOTE MODAL
+function openNote(catId,src,srcContentId){
+  syncCatSels();
+  const title=document.getElementById('mn-title');
+  title.textContent='New Note';delete title.dataset.eid;delete title.dataset.scid;
+  document.getElementById('nt').value='';document.getElementById('nb').value='';document.getElementById('nsrc').value=src||'';
+  if(catId) document.getElementById('ncat').value=catId;
+  if(srcContentId) title.dataset.scid=srcContentId;
+  openModal('mn');
+}
+function openNoteFromContent(cId,e){
+  if(e)e.stopPropagation();
+  const c=S.content.find(x=>x.id===cId);
+  // if a note already linked to this content exists, view it
+  const existing=S.notes.find(n=>n.scid===cId);
+  if(existing){viewNote(existing.id);return;}
+  openNote(c?.cat,c?.title,cId);
+}
+function saveNote(){
+  const title=document.getElementById('nt').value.trim();
+  const body=document.getElementById('nb').value.trim();
+  if(!title||!body){toast('Please fill title and notes');return;}
+  const titleEl=document.getElementById('mn-title');
+  const eid=titleEl.dataset.eid?parseInt(titleEl.dataset.eid):null;
+  const scid=titleEl.dataset.scid?parseInt(titleEl.dataset.scid):null;
+  if(eid){
+    const n=S.notes.find(x=>x.id===eid);
+    if(n){n.title=title;n.cat=parseInt(document.getElementById('ncat').value);n.source=document.getElementById('nsrc').value;n.body=body;}
+  } else {
+    S.notes.unshift({id:S.nextId++,title,cat:parseInt(document.getElementById('ncat').value),source:document.getElementById('nsrc').value,body,date:todayS(),scid:scid||undefined});
+  }
+  save();closeModal('mn');renderNotes();toast('Note saved!');
+}
+
+// CAT MODAL
+function openCat(){openModal('mcat');document.getElementById('catn').value='';document.getElementById('cati').value='';document.getElementById('catd').value='';}
+function saveCat(){
+  const name=document.getElementById('catn').value.trim();
+  if(!name){toast('Enter a category name');return;}
+  S.categories.push({id:S.nextId++,name,icon:document.getElementById('cati').value||'📁',color:document.getElementById('catc').value,desc:document.getElementById('catd').value});
+  save();closeModal('mcat');renderCats();syncCatSels();toast('Category created!');
+}
+
+// EMPTY STATE
+function empHtml(icon,title,sub){
+  const icons={calendar:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,book:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,file:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,target:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`};
+  return `<div class="emp"><div class="emp-i">${icons[icon]||icons.target}</div><div class="emp-t">${title}</div><div class="emp-s">${sub}</div></div>`;
+}
+
+// TOAST
+let tt;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2800);}
+
+// ── APP INIT (called by auth module after login) ──
+window.appInit = function(user, userData) {
+  CU = user;
+  S  = userData || freshS();
+  if(!S.streak) S.streak={count:0,lastDate:null,dates:[]};
+  if(!S.streak.dates) S.streak.dates=[];
+  initApp();
+};
+</script>
+</body>
+</html>
